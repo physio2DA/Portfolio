@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rehab to Performance - Nitesh Patel</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- Icons (Implemented as components to avoid external dependencies) ---
+        const IconWrapper = ({ children, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
+
+        const ClipboardCheck = ({ className }) => (
+            <IconWrapper className={className}>
+                <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                <path d="m9 14 2 2 4-4"/>
+            </IconWrapper>
+        );
+
+        const Activity = ({ className }) => (
+            <IconWrapper className={className}>
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </IconWrapper>
+        );
+
+        const TrendingUp = ({ className }) => (
+            <IconWrapper className={className}>
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                <polyline points="16 7 22 7 22 13"/>
+            </IconWrapper>
+        );
+
+        const Target = ({ className }) => (
+            <IconWrapper className={className}>
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="6"/>
+                <circle cx="12" cy="12" r="2"/>
+            </IconWrapper>
+        );
+
+        const Play = ({ className }) => (
+            <IconWrapper className={className}>
+                <polygon points="5 3 19 12 5 21 5 3"/>
+            </IconWrapper>
+        );
+
+        const ChevronRight = ({ className }) => (
+            <IconWrapper className={className}>
+                <path d="m9 18 6-6-6-6"/>
+            </IconWrapper>
+        );
+
+        const Database = ({ className }) => (
+            <IconWrapper className={className}>
+                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                <path d="M3 5V19A9 3 0 0 0 21 19V5"/>
+                <path d="M3 12A9 3 0 0 0 21 12"/>
+            </IconWrapper>
+        );
+
+        const CheckCircle = ({ className }) => (
+            <IconWrapper className={className}>
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+            </IconWrapper>
+        );
+
+        const HeartPulse = ({ className }) => (
+            <IconWrapper className={className}>
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                <path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>
+            </IconWrapper>
+        );
+
+        const Watch = ({ className }) => (
+            <IconWrapper className={className}>
+                <circle cx="12" cy="12" r="6"/>
+                <polyline points="12 10 12 12 13 13"/>
+                <path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-2.32l-2.66-.53a2 2 0 0 0-2.32 2L7.87 7.66"/>
+                <path d="m7.88 16.34.81 4.05a2 2 0 0 0 2 2.32l2.66.53a2 2 0 0 0 2.32-2l.53-4.87"/>
+            </IconWrapper>
+        );
+
+        const BarChart2 = ({ className }) => (
+            <IconWrapper className={className}>
+                <line x1="18" x2="18" y1="20" y2="10"/>
+                <line x1="12" x2="12" y1="20" y2="4"/>
+                <line x1="6" x2="6" y1="20" y2="14"/>
+            </IconWrapper>
+        );
+
+
+        // --- Main Application ---
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('workflow');
+
+            const phases = [
+                {
+                id: 1,
+                title: "Injury Assessment",
+                icon: <ClipboardCheck className="w-8 h-8 text-blue-400" />,
+                desc: "Data-Driven Diagnosis",
+                details: ["IOC Consensus Surveillance", "Mechanism Analysis", "Time-Loss Prediction", "Acute vs. Gradual Onset"],
+                color: "border-blue-500"
+                },
+                {
+                id: 2,
+                title: "Rehabilitation Phase",
+                icon: <Activity className="w-8 h-8 text-teal-400" />,
+                desc: "Clinical & Gym Loading",
+                details: ["Tissue Capacity", "Kinetic Chain Integration", "Early Loading", "Mobility & Motor Control"],
+                color: "border-teal-500"
+                },
+                {
+                id: 3,
+                title: "On-Field Rehab",
+                icon: <TrendingUp className="w-8 h-8 text-green-400" />,
+                desc: "Quantified Progression",
+                details: ["GPS Load Monitoring", "Volume vs. Intensity", "RPE Correlation", "Sport-Specific Drills"],
+                color: "border-green-500"
+                },
+                {
+                id: 4,
+                title: "Return to Training",
+                icon: <Target className="w-8 h-8 text-yellow-400" />,
+                desc: "Objective Exit Criteria",
+                details: ["Dynamometry (HDD) Testing", ">90% Limb Symmetry", "Performance Benchmarks", "Coach Integration"],
+                color: "border-yellow-500"
+                },
+                {
+                id: 5,
+                title: "Return to Performance",
+                icon: <Play className="w-8 h-8 text-orange-400" />,
+                desc: "Fitter, Faster, Stronger",
+                details: ["Match Availability", "Peak Physical Output", "Re-injury Prevention", "Holistic Wellbeing"],
+                color: "border-orange-500"
+                }
+            ];
+
+            const philosophyPoints = [
+                { icon: <Database />, title: "Evidence Based", text: "Protocols grounded in current sports medicine consensus." },
+                { icon: <Activity />, title: "Fitter & Faster", text: "Rehab is an opportunity to improve baseline athleticism." },
+                { icon: <CheckCircle />, title: "High Availability", text: "Prioritizing safe but efficient return to match play." },
+                { icon: <HeartPulse />, title: "Multidisciplinary", text: "Collaboration with coaching, nutrition, and psychology." }
+            ];
+
+            return (
+                <div className="min-h-screen bg-slate-900 text-slate-100 font-sans p-4 md:p-8 flex flex-col items-center">
+                
+                {/* Header */}
+                <header className="w-full max-w-5xl mb-10 text-center space-y-4">
+                    <div className="inline-block px-4 py-1 rounded-full bg-blue-900/50 border border-blue-500/30 text-blue-300 text-sm font-semibold tracking-wide uppercase mb-2">
+                    Nitesh Patel Physiotherapy
+                    </div>
+                    <h1 className="text-4xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-teal-400 to-green-400">
+                    REHAB 2 PERFORMANCE
+                    </h1>
+                    <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+                    A phased, data-driven workflow designed to bridge the gap between injury and peak athletic output.
+                    </p>
+                </header>
+
+                {/* Navigation Tabs */}
+                <div className="flex flex-wrap justify-center gap-2 mb-12 bg-slate-800 p-1 rounded-xl">
+                    {['philosophy', 'workflow', 'tools'].map((tab) => (
+                    <button
+                        key={tab}
+                        onClick={() => setActiveTab(tab)}
+                        className={`px-6 py-2 rounded-lg font-medium transition-all duration-300 capitalize ${
+                        activeTab === tab 
+                            ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/50' 
+                            : 'text-slate-400 hover:text-white hover:bg-slate-700'
+                        }`}
+                    >
+                        {tab}
+                    </button>
+                    ))}
+                </div>
+
+                {/* Main Content Area */}
+                <main className="w-full max-w-6xl">
+                    
+                    {/* PHILOSOPHY VIEW */}
+                    {activeTab === 'philosophy' && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fadeIn">
+                        <div className="col-span-1 md:col-span-2 bg-gradient-to-br from-slate-800 to-slate-900 p-8 rounded-2xl border border-slate-700 mb-6 text-center">
+                        <h2 className="text-2xl font-bold mb-4 text-white">The Core Mission</h2>
+                        <p className="text-xl text-slate-300 leading-relaxed">
+                            "To deliver evidence-based rehab that ensures players return not just to participation, but to <span className="text-teal-400 font-bold">Peak Performance</span>."
+                        </p>
+                        </div>
+                        {philosophyPoints.map((point, index) => (
+                        <div key={index} className="bg-slate-800 p-6 rounded-xl border border-slate-700 hover:border-blue-500/50 transition-all hover:transform hover:-translate-y-1">
+                            <div className="w-12 h-12 bg-slate-700 rounded-lg flex items-center justify-center text-blue-400 mb-4">
+                            {React.cloneElement(point.icon, { className: "w-6 h-6" })}
+                            </div>
+                            <h3 className="text-xl font-bold text-white mb-2">{point.title}</h3>
+                            <p className="text-slate-400">{point.text}</p>
+                        </div>
+                        ))}
+                    </div>
+                    )}
+
+                    {/* WORKFLOW VIEW (Vertical Flow) */}
+                    {activeTab === 'workflow' && (
+                    <div className="space-y-4 animate-fadeIn">
+                        {phases.map((phase, index) => (
+                        <div key={phase.id} className="relative group">
+                            {/* Connector Line */}
+                            {index !== phases.length - 1 && (
+                            <div className="absolute left-8 top-16 bottom-[-20px] w-0.5 bg-slate-700 group-hover:bg-blue-500/30 transition-colors z-0 hidden md:block"></div>
+                            )}
+                            
+                            <div className={`relative z-10 bg-slate-800 rounded-xl p-6 border-l-4 ${phase.color} shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-[1.01]`}>
+                            <div className="flex flex-col md:flex-row md:items-center gap-6">
+                                
+                                {/* Icon Section */}
+                                <div className="flex-shrink-0">
+                                <div className="w-16 h-16 rounded-full bg-slate-900 flex items-center justify-center border border-slate-700 group-hover:border-slate-500 transition-colors">
+                                    {phase.icon}
+                                </div>
+                                </div>
+
+                                {/* Content Section */}
+                                <div className="flex-grow">
+                                <div className="flex items-center gap-3 mb-1">
+                                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Phase 0{phase.id}</span>
+                                    <div className={`h-px flex-grow bg-gradient-to-r from-slate-700 to-transparent`}></div>
+                                </div>
+                                <h3 className="text-2xl font-bold text-white mb-1 group-hover:text-blue-300 transition-colors">
+                                    {phase.title}
+                                </h3>
+                                <p className="text-slate-400 font-medium mb-4">{phase.desc}</p>
+                                
+                                {/* Details Grid */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    {phase.details.map((detail, idx) => (
+                                    <div key={idx} className="flex items-center gap-2 text-sm text-slate-300 bg-slate-700/30 px-3 py-2 rounded-lg">
+                                        <ChevronRight className="w-4 h-4 text-blue-500" />
+                                        {detail}
+                                    </div>
+                                    ))}
+                                </div>
+                                </div>
+                            </div>
+                            </div>
+                        </div>
+                        ))}
+                    </div>
+                    )}
+
+                    {/* TOOLS VIEW */}
+                    {activeTab === 'tools' && (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fadeIn">
+                        
+                        {/* Tool 1 */}
+                        <div className="bg-slate-800 rounded-2xl p-6 border border-slate-700 flex flex-col items-center text-center">
+                        <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-700 flex items-center justify-center mb-6 shadow-lg shadow-green-900/50">
+                            <Watch className="w-10 h-10 text-white" />
+                        </div>
+                        <h3 className="text-xl font-bold text-white mb-2">GPS Tracking</h3>
+                        <p className="text-slate-400 text-sm mb-4">PlayerTek / Catapult</p>
+                        <ul className="text-left w-full space-y-3 bg-slate-900/50 p-4 rounded-xl">
+                            <li className="flex items-center justify-between text-sm text-slate-300">
+                            <span>Top Speed</span>
+                            <span className="text-green-400 font-mono">km/h</span>
+                            </li>
+                            <li className="flex items-center justify-between text-sm text-slate-300">
+                            <span>Total Distance</span>
+                            <span className="text-green-400 font-mono">m</span>
+                            </li>
+                            <li className="flex items-center justify-between text-sm text-slate-300">
+                            <span>High Speed Run</span>
+                            <span className="text-green-400 font-mono">{'>'}19km/h</span>
+                            </li>
+                        </ul>
+                        </div>
+
+                        {/* Tool 2 */}
+                        <div className="bg-slate-800 rounded-2xl p-6 border border-slate-700 flex flex-col items-center text-center">
+                        <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center mb-6 shadow-lg shadow-blue-900/50">
+                            <BarChart2 className="w-10 h-10 text-white" />
+                        </div>
+                        <h3 className="text-xl font-bold text-white mb-2">Load Management</h3>
+                        <p className="text-slate-400 text-sm mb-4">Internal vs. External Load</p>
+                        <div className="w-full bg-slate-900/50 p-4 rounded-xl text-left space-y-3">
+                            <div className="flex justify-between items-center">
+                            <span className="text-sm text-slate-300">Acute:Chronic Ratio</span>
+                            <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                            </div>
+                            <div className="flex justify-between items-center">
+                            <span className="text-sm text-slate-300">RPE (1-10)</span>
+                            <div className="w-24 h-2 bg-slate-700 rounded-full overflow-hidden">
+                                <div className="w-2/3 h-full bg-gradient-to-r from-blue-500 to-red-500"></div>
+                            </div>
+                            </div>
+                            <p className="text-xs text-slate-500 mt-2">Correlating perceived exertion with GPS volume.</p>
+                        </div>
+                        </div>
+
+                        {/* Tool 3 */}
+                        <div className="bg-slate-800 rounded-2xl p-6 border border-slate-700 flex flex-col items-center text-center">
+                        <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-500 to-red-700 flex items-center justify-center mb-6 shadow-lg shadow-orange-900/50">
+                            <Target className="w-10 h-10 text-white" />
+                        </div>
+                        <h3 className="text-xl font-bold text-white mb-2">Strength Testing</h3>
+                        <p className="text-slate-400 text-sm mb-4">Hand-Held Dynamometry</p>
+                        <div className="w-full bg-slate-900/50 p-4 rounded-xl text-left">
+                            <div className="mb-3">
+                            <div className="flex justify-between text-xs text-slate-400 mb-1">
+                                <span>Limb Symmetry Index</span>
+                                <span className="text-orange-400 font-bold">Target {'>'}95%</span>
+                            </div>
+                            <div className="w-full h-2 bg-slate-700 rounded-full">
+                                <div className="w-[95%] h-full bg-orange-500 rounded-full"></div>
+                            </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 text-xs text-center">
+                            <div className="bg-slate-800 p-2 rounded">Peak Force</div>
+                            <div className="bg-slate-800 p-2 rounded">Rate of Force</div>
+                            </div>
+                        </div>
+                        </div>
+
+                    </div>
+                    )}
+
+                </main>
+
+                {/* Footer */}
+                <footer className="mt-16 text-slate-600 text-sm flex items-center gap-2">
+                    <span>Designed for Nitesh Patel</span>
+                    <div className="w-1 h-1 bg-slate-600 rounded-full"></div>
+                    <span>Sports Physiotherapy Portfolio</span>
+                </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
